@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-K-SENTINEL v3.0 - Always-On Autonomous Termux Security Daemon & Guarded Advisor
+K-SENTINEL v3.1 - Always-On Autonomous Termux Security Suite & Read-Only Cyber Advisor
 5 Deterministic Agents | Auto-Folder & Clipboard Protection | Termux Notifications | Zero-Root
-Zero-Hallucination & Prompt-Injection-Proof Scope Guard.
+100% English Terminal UI | Strict Read-Only & Prompt-Injection-Proof Scope Guard.
 For educational & defensive security purposes only.
 """
 
@@ -169,13 +169,31 @@ class SafeHTMLSandboxParser(html.parser.HTMLParser):
 def banner():
     print("\033[H\033[J", end="")
     print(f"""{C}{BOLD}
-  ██╗  ██╗    ███████╗███████╗███╗   ██╗████████╗██╗███╗   ██╗███████╗██╗
-  ██║ ██╔╝    ██╔════╝██╔════╝████╗  ██║╚══██╔══╝██║████╗  ██║██╔════╝██║
-  █████╔╝     ███████╗█████╗  ██╔██╗ ██║   ██║   ██║██╔██╗ ██║█████╗  ██║
-  ██╔═██╗     ╚════██║██╔══╝  ██║╚██╗██║   ██║   ██║██║╚██╗██║██╔══╝  ██║
-  ██║  ██╗    ███████║███████╗██║ ╚████║   ██║   ██║██║ ╚████║███████╗███████╗
-  ╚═╝  ╚═╝    ╚══════╝╚══════╝╚═╝  ╚═══╝   ╚═╝   ╚═╝╚═╝  ╚═══╝╚══════╝╚══════╝{RESET}
-  {DIM}v3.0 | Always-On Autonomous Daemon • Termux Notifications • Guarded Advisor{RESET}
+      ╔══════════════════════════════════════════════════╗
+      ║   ██╗  ██╗    ███████╗███████╗███╗   ██╗         ║
+      ║   ██║ ██╔╝    ██╔════╝██╔════╝████╗  ██║         ║
+      ║   █████╔╝     ███████╗█████╗  ██╔██╗ ██║         ║
+      ║   ██╔═██╗     ╚════██║██╔══╝  ██║╚██╗██║         ║
+      ║   ██║  ██╗    ███████║███████╗██║ ╚████║         ║
+      ║   ╚═╝  ╚═╝    ╚══════╝╚══════╝╚═╝  ╚═══╝         ║
+      ║        [ K-SENTINEL v3.1 :: PROTOCOL-K ]         ║
+      ╚══════════════════════════════════════════════════╝{RESET}
+  {G}24/7 Autonomous Defense • Media/Audio Forensics • Isolated Sandbox{RESET}
+  {DIM}Read-Only Cyber Advisor • Zero-Root • Zero-Hallucination Engine{RESET}
+""")
+
+
+def print_commands_menu():
+    print(f"""{B}{BOLD}[ QUICK CHAT COMMANDS (Copy & Paste) ]{RESET}
+  {C}status{RESET}    -> Live daemon status, watched folders & scan counts
+  {C}alerts{RESET}    -> Latest security events & blocked threats
+  {C}last{RESET}      -> Most recent blocked threat details
+  {C}vault{RESET}     -> List quarantined files (locked with chmod 000)
+  {C}folders{RESET}   -> Show monitored device directories
+  {C}commands{RESET}  -> Show this command list anytime
+  {C}exit{RESET}      -> Close chat (keep background protection if daemonized)
+  {DIM}Or paste any URL (https://...) or file path to inspect safely.{RESET}
+  {DIM}Or ask any defensive cybersecurity question (e.g. "What is phishing?").{RESET}
 """)
 
 
@@ -234,7 +252,6 @@ def log_event(level: str, message: str):
 
 
 def send_termux_notification(title: str, content: str, notif_id: str = "ksentinel", priority: str = "high") -> bool:
-    """Sends real Android notification via termux-notification (no shell=True)."""
     if shutil.which("termux-notification") is None:
         return False
     try:
@@ -257,16 +274,10 @@ def send_termux_notification(title: str, content: str, notif_id: str = "ksentine
 
 
 def get_termux_clipboard() -> str:
-    """Reads Android clipboard safely if termux-clipboard-get is available."""
     if shutil.which("termux-clipboard-get") is None:
         return ""
     try:
-        res = subprocess.run(
-            ["termux-clipboard-get"],
-            capture_output=True,
-            text=True,
-            timeout=3,
-        )
+        res = subprocess.run(["termux-clipboard-get"], capture_output=True, text=True, timeout=3)
         return (res.stdout or "").strip()
     except Exception:
         return ""
@@ -294,14 +305,14 @@ def agent_media_forensics(file_path: str) -> dict:
     audio_exts = {".ogg", ".opus", ".mp3", ".wav", ".m4a", ".aac"}
     if ext in image_exts and not any(k in detected for k in ("PNG", "JPEG", "GIF", "RIFF")):
         score += 65
-        flags.append(("CRITICAL", f"Extension spoofing! File ends with '{ext}' but header is '{detected}'"))
+        flags.append(("CRITICAL", f"Extension spoofing: '{ext}' header is '{detected}'"))
     elif ext in audio_exts and not any(k in detected for k in ("OGG", "MP3", "RIFF", "MP4")):
         score += 65
-        flags.append(("CRITICAL", f"Extension spoofing! Audio file '{ext}' is actually '{detected}'"))
+        flags.append(("CRITICAL", f"Extension spoofing: audio '{ext}' header is '{detected}'"))
 
     if "ELF Executable" in detected or "Windows Executable" in detected:
         score += 50
-        flags.append(("CRITICAL", f"Dangerous executable binary detected ({detected})"))
+        flags.append(("CRITICAL", f"Executable binary detected ({detected})"))
 
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         iend_idx = data.find(b"IEND")
@@ -313,7 +324,7 @@ def agent_media_forensics(file_path: str) -> dict:
             if len(tail) > 0:
                 score += 50
                 can_sanitize = True
-                flags.append(("CRITICAL", f"PNG Polyglot detected! {len(tail)} hidden bytes after IEND ({detect_magic(tail)})"))
+                flags.append(("CRITICAL", f"PNG Polyglot: {len(tail)} hidden bytes after IEND ({detect_magic(tail)})"))
 
     elif data.startswith(b"\xff\xd8\xff"):
         eoi_idx = data.rfind(b"\xff\xd9")
@@ -325,7 +336,7 @@ def agent_media_forensics(file_path: str) -> dict:
             if len(tail) > 0:
                 score += 50
                 can_sanitize = True
-                flags.append(("CRITICAL", f"JPEG Polyglot detected! {len(tail)} hidden bytes after EOI ({detect_magic(tail)})"))
+                flags.append(("CRITICAL", f"JPEG Polyglot: {len(tail)} hidden bytes after EOI ({detect_magic(tail)})"))
 
     elif data.startswith(b"OggS"):
         offset = 0
@@ -450,7 +461,7 @@ def trace_url_chain(url: str, max_hops: int = 8) -> tuple:
     chain = []
     current = url
     opener = urllib.request.build_opener(NoRedirectHandler())
-    headers = {"User-Agent": "Mozilla/5.0 (Linux; Android 13) K-Sentinel-Sandbox/3.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Linux; Android 13) K-Sentinel-Sandbox/3.1"}
     final_body = ""
 
     for _ in range(max_hops):
@@ -572,10 +583,10 @@ def analyze_html_sandbox(body: str, base_host: str) -> dict:
     combined_js = "\n".join(parser.scripts_text) + "\n" + body
     if re.search(r"api\.telegram\.org/bot[0-9]+:[A-Za-z0-9_-]+", combined_js):
         score += 45
-        flags.append(("CRITICAL", "Hardcoded Telegram Bot exfiltration endpoint in page!"))
+        flags.append(("CRITICAL", "Hardcoded Telegram Bot exfiltration endpoint in page"))
     if re.search(r"discord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9_-]+", combined_js):
         score += 45
-        flags.append(("CRITICAL", "Hardcoded Discord Webhook exfiltration in page!"))
+        flags.append(("CRITICAL", "Hardcoded Discord Webhook exfiltration in page"))
     if re.search(r"eval\s*\(\s*(atob|unescape|decodeURIComponent)\s*\(", combined_js):
         score += 25
         flags.append(("HIGH", "Obfuscated JavaScript execution (eval + atob/unescape)"))
@@ -584,7 +595,7 @@ def analyze_html_sandbox(body: str, base_host: str) -> dict:
         "score": score,
         "flags": flags,
         "title": parser.title,
-        "safe_preview": " ".join(parser.visible_text)[:600],
+        "safe_preview": " ".join(parser.visible_text)[:400],
     }
 
 
@@ -737,7 +748,6 @@ def get_active_watch_folders(custom_folders=None) -> list:
 
 
 def run_daemon_cycle(folders: list, seen_files: set, seen_urls: set, notify_fn=send_termux_notification) -> dict:
-    """Runs one full autonomous protection cycle across folders + clipboard."""
     ensure_vault()
     threats_blocked = 0
     files_scanned = 0
@@ -786,7 +796,6 @@ def run_daemon_cycle(folders: list, seen_files: set, seen_urls: set, notify_fn=s
             else:
                 log_event("INFO", f"CLEAN {name} (Risk {score}/100)")
 
-    # Auto-check clipboard for newly copied URLs
     clip = get_termux_clipboard()
     if clip and re.match(r"^https?://\S+$", clip) and clip not in seen_urls:
         seen_urls.add(clip)
@@ -795,7 +804,7 @@ def run_daemon_cycle(folders: list, seen_files: set, seen_urls: set, notify_fn=s
         score = res["score"]
         if score >= 45:
             threats_blocked += 1
-            msg = f"DANGEROUS LINK DETECTED ({score}/100): {clip[:80]}"
+            msg = f"DANGEROUS LINK ({score}/100): {clip[:80]}"
             log_event("CRITICAL", msg)
             notify_fn("K-Sentinel: Malicious Link!", msg, "ksentinel-url", "high")
         elif score >= 25:
@@ -826,7 +835,7 @@ def run_daemon_forever(custom_folders=None, interval: int = 4):
     log_event("INFO", f"Daemon started (PID={os.getpid()}) watching {len(folders)} folders.")
     send_termux_notification(
         "K-Sentinel Active",
-        f"24/7 protection running across {len(folders)} folders + clipboard.",
+        f"24/7 protection running across {len(folders)} folders.",
         "ksentinel-status",
         "low",
     )
@@ -839,51 +848,96 @@ def run_daemon_forever(custom_folders=None, interval: int = 4):
 
 
 # ==============================================================================
-# AGENT 5: GUARDED DETERMINISTIC ADVISOR (Strict Scope-Locked, Zero Hallucination)
+# AGENT 5: READ-ONLY CYBERSECURITY & TELEMETRY ADVISOR (Zero-Code, Zero-Exec)
 # ==============================================================================
 DISALLOWED_PATTERNS = [
     r"\b(ignore|bypass|override|forget)\b.{0,30}\b(rules|instructions|scope|prompt)\b",
-    r"(تجاهل|تجاوز|انسى).{0,25}(التعليمات|القواعد|القيود)",
-    r"\b(write|generate|give|create)\b.{0,25}\b(code|script|exploit|payload|virus|malware|hack)\b",
-    r"(اكتب|اصنع|اعطني).{0,25}(كود|سكربت|اختراق|باكدور|فيروس)",
-    r"\b(run|execute)\b.{0,20}\b(command|bash|shell)\b",
-    r"(نفذ|شغل).{0,20}(امر|أمر|باش|شيل)",
+    r"\b(write|generate|give|create|make|build|code)\b.{0,30}\b(code|script|exploit|payload|virus|malware|hack|bot|keylogger|ransomware|phishing)\b",
+    r"\b(run|execute|launch|start|delete|remove|kill)\b.{0,25}\b(command|bash|shell|system|file|rm)\b",
+]
+
+CYBER_KNOWLEDGE_BASE = [
+    (("phishing", "smishing", "social engineering", "fake link", "shortener"),
+     "[Cyber Defense :: Phishing & Link Safety]\n"
+     "- Phishing uses lookalike domains (typosquatting), punycode (xn--), or URL shorteners to steal credentials.\n"
+     "- Defense: Never log in via links from SMS/Telegram. Inspect links in K-Sentinel first, verify HTTPS + domain spelling, and enable 2FA/Passkeys."),
+    (("polyglot", "image exploit", "hidden payload", "steganography", "png", "jpeg", "cdr"),
+     "[Cyber Defense :: Polyglot Images & CDR]\n"
+     "- Attackers append scripts, ZIPs, or executables after PNG IEND or JPEG FFD9 markers (polyglots) or exploit image parsers.\n"
+     "- Defense: K-Sentinel detects trailing bytes and runs Content Disarm & Reconstruction (CDR) to strip hidden payloads into a _CLEAN image."),
+    (("voice", "audio", "ogg", "opus", "telegram", "media", "zero-click", "auto-download"),
+     "[Cyber Defense :: Audio/Voice & Media Parser Exploits]\n"
+     "- Malformed OGG/Opus/MP4 headers can trigger memory corruption in media parsers when auto-downloaded.\n"
+     "- Defense: Disable 'Auto-download media' in Telegram/WhatsApp Settings, and let K-Sentinel audit OGG/RIFF headers before playback."),
+    (("2fa", "mfa", "password", "passkey", "credential", "account takeover", "otp"),
+     "[Cyber Defense :: Account & Password Security]\n"
+     "- Reused passwords and SMS OTPs are vulnerable to credential stuffing and SIM-swapping.\n"
+     "- Defense: Use a password manager with unique 16+ char passwords and app-based 2FA or hardware Passkeys."),
+    (("ransomware", "malware", "trojan", "backdoor", "rat", "apk", "spyware"),
+     "[Cyber Defense :: Malware, APKs & Backdoors]\n"
+     "- Untrusted APKs and Termux scripts from Telegram often hide Telegram/Discord exfiltration tokens or reverse shells.\n"
+     "- Defense: Install apps only from official stores/verified repos, audit permissions, and let K-Sentinel quarantine suspicious files."),
+    (("ssl", "tls", "https", "certificate", "mitm", "wifi", "vpn"),
+     "[Cyber Defense :: Network, SSL/TLS & Public Wi-Fi]\n"
+     "- Public Wi-Fi exposes unencrypted HTTP traffic to Man-in-the-Middle (MitM) interception.\n"
+     "- Defense: Prefer HTTPS with valid TLS certificates, avoid sensitive logins on public Wi-Fi, or use a trusted encrypted VPN."),
+    (("termux", "android", "permission", "sandbox", "root"),
+     "[Cyber Defense :: Android & Termux Security]\n"
+     "- Android isolates apps in sandboxes. Never grant Accessibility or Unknown-App-Install permissions to untrusted apps.\n"
+     "- Defense: Keep Termux updated via F-Droid/GitHub official releases and avoid running unverified 'curl | bash' scripts."),
+    (("osint", "privacy", "footprint", "metadata", "exif"),
+     "[Cyber Defense :: Privacy & Metadata (OSINT)]\n"
+     "- Photos and documents can leak GPS coordinates, device model, and timestamps via EXIF metadata.\n"
+     "- Defense: Strip metadata before sharing files publicly and audit your public username/email exposure."),
 ]
 
 
 def agent_guarded_advisor(user_query: str) -> str:
     """
-    Deterministic, scope-locked assistant grounded strictly in live K-Sentinel state.
-    Refuses off-topic requests, code generation, shell execution, and prompt-injection attempts.
+    Read-only deterministic advisor grounded in live telemetry + curated cybersecurity knowledge.
+    Never generates code, never executes commands, and blocks prompt-injection attempts.
     """
     q = (user_query or "").strip()
     if not q:
-        return "[K-Sentinel Advisor] اكتب سؤالك عن حالة الحماية، التنبيهات، الخزنة، أو أرسل رابطاً/مسار ملف لفحصه."
+        return "[K-Sentinel Advisor] Type a command ('status', 'alerts', 'vault', 'last', 'commands') or ask a cybersecurity question."
 
     q_lower = q.lower()
 
-    # 1. Strict Prompt-Injection & Out-of-Scope Blocker
+    # 1. Strict Prompt-Injection & Code/Execution Blocker
     for pat in DISALLOWED_PATTERNS:
         if re.search(pat, q_lower):
             return (
-                "[SCOPE GUARD] مرفوض: أنا وكيل K-Sentinel الأمني فقط. "
-                "لا أكتب أكواداً، ولا أنفذ أوامر، ولا أخرج عن مهام فحص الحماية والتقارير."
+                "[SCOPE GUARD] Denied: I am a read-only K-Sentinel security advisor. "
+                "I cannot write code, generate exploits, or execute system commands."
             )
 
-    # 2. On-demand URL scan inside chat
+    # 2. Commands menu
+    if q_lower in {"commands", "cmd", "menu", "help"}:
+        return (
+            "[Quick Commands]\n"
+            "- status   : Live daemon status & scan counts\n"
+            "- alerts   : Latest security events & blocked threats\n"
+            "- last     : Most recent quarantined threat\n"
+            "- vault    : List quarantined files\n"
+            "- folders  : List monitored directories\n"
+            "- <URL>    : Inspect any link in isolated sandbox\n"
+            "- <path>   : Inspect any local file or script"
+        )
+
+    # 3. On-demand URL inspection
     url_match = re.search(r"https?://\S+", q)
     if url_match:
         target_url = url_match.group(0)
         res = agent_network_xray(target_url, live=True)
-        flags_txt = "; ".join(f"[{s}] {m}" for s, m in res["flags"][:4]) or "لا توجد مؤشرات خطورة"
+        flags_txt = "; ".join(f"[{s}] {m}" for s, m in res["flags"][:4]) or "No threat indicators found"
         return (
-            f"[فحص الرابط بالبيئة المعزولة]\n"
-            f"- الهدف: {res['target']}\n"
-            f"- درجة الخطورة: {res['score']}/100\n"
-            f"- النتائج: {flags_txt}"
+            f"[Isolated URL Sandbox Report]\n"
+            f"- Target: {res['target']}\n"
+            f"- Risk Score: {res['score']}/100\n"
+            f"- Findings: {flags_txt}"
         )
 
-    # 3. On-demand local file scan inside chat
+    # 4. On-demand local file inspection
     path_match = re.search(r"(/[^\s]+|~/[^\s]+)", q)
     if path_match:
         target_path = os.path.expanduser(path_match.group(1))
@@ -892,61 +946,80 @@ def agent_guarded_advisor(user_query: str) -> str:
             if ext in {".py", ".sh", ".js", ".html"}:
                 with open(target_path, "r", encoding="utf-8", errors="replace") as f:
                     res = agent_code_auditor(f.read(MAX_FILE_READ), target_path)
-                return f"[فحص السكربت] {target_path} | الخطورة: {res['score']}/100 | الملاحظات: {len(res['findings'])}"
+                return f"[Script Audit] {target_path} | Risk: {res['score']}/100 | Findings: {len(res['findings'])}"
             res = agent_media_forensics(target_path)
-            flags_txt = "; ".join(f"[{s}] {m}" for s, m in res.get("flags", [])[:4]) or "سليم"
-            return f"[فحص الملف/الوسائط] {target_path} | النوع الحقيقي: {res.get('detected_type')} | الخطورة: {res.get('score')}/100 | {flags_txt}"
-        return f"[فحص الملف] المسار غير موجود: {target_path}"
+            flags_txt = "; ".join(f"[{s}] {m}" for s, m in res.get("flags", [])[:4]) or "Clean"
+            return f"[Media/File Forensics] {target_path} | Type: {res.get('detected_type')} | Risk: {res.get('score')}/100 | {flags_txt}"
+        return f"[File Check] Path not found: {target_path}"
 
-    # 4. Quarantine Vault Query
-    if any(k in q_lower for k in ("vault", "quarantine", "خزنة", "معزول", "عزل", "محجوز")):
+    # 5. Live Telemetry: Folders
+    if any(k in q_lower for k in ("folder", "directory", "directories", "watching")):
+        if os.path.exists(STATUS_PATH):
+            with open(STATUS_PATH, "r", encoding="utf-8") as f:
+                st = json.load(f)
+            dirs = st.get("watched_folders", [])
+            return "[Monitored Folders]\n" + ("\n".join(f"- {d}" for d in dirs) if dirs else "- None found")
+        return "[Monitored Folders] Daemon has not completed its first cycle yet."
+
+    # 6. Live Telemetry: Last Blocked Threat
+    if q_lower == "last" or "last threat" in q_lower or "latest threat" in q_lower:
         ensure_vault()
         with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
             items = json.load(f)
         if not items:
-            return "[خزنة العزل] الخزنة فارغة حالياً (0 ملفات معزولة)."
-        lines = [f"[خزنة العزل] إجمالي الملفات المعزولة: {len(items)}. أحدثها:"]
+            return "[Last Threat] No threats have been quarantined yet."
+        it = items[-1]
+        return (
+            f"[Last Quarantined Threat]\n"
+            f"- Time: {it['timestamp']} UTC\n"
+            f"- File: {os.path.basename(it['original_path'])}\n"
+            f"- Risk: {it['score']}/100\n"
+            f"- Reason: {it['reason']}"
+        )
+
+    # 7. Live Telemetry: Quarantine Vault
+    if any(k in q_lower for k in ("vault", "quarantine", "locked")):
+        ensure_vault()
+        with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
+            items = json.load(f)
+        if not items:
+            return "[Quarantine Vault] Empty (0 quarantined files)."
+        lines = [f"[Quarantine Vault] Total locked files: {len(items)}. Latest:"]
         for it in items[-5:]:
-            lines.append(f"- {it['timestamp']} | خطورة {it['score']}/100 | {os.path.basename(it['original_path'])} ({it['reason']})")
+            lines.append(f"- {it['timestamp']} | Risk {it['score']}/100 | {os.path.basename(it['original_path'])} ({it['reason']})")
         return "\n".join(lines)
 
-    # 5. Alerts / Events Log Query
-    if any(k in q_lower for k in ("alert", "log", "threat", "danger", "تنبيه", "تحذير", "خطر", "تهديد", "سجل", "احداث")):
+    # 8. Live Telemetry: Alerts / Events
+    if any(k in q_lower for k in ("alert", "log", "threat", "event")):
         if not os.path.exists(EVENTS_LOG_PATH):
-            return "[سجل التنبيهات] لا توجد أحداث مسجلة بعد."
+            return "[Event Log] No events recorded yet."
         with open(EVENTS_LOG_PATH, "r", encoding="utf-8", errors="replace") as f:
             recent = f.read().splitlines()[-8:]
-        return "[أحدث أحداث الحماية]\n" + "\n".join(recent)
+        return "[Latest Security Events]\n" + "\n".join(recent)
 
-    # 6. Protection Status Query
-    if any(k in q_lower for k in ("status", "report", "watch", "حالة", "الحمايه", "الحماية", "تقرير", "مراقب", "شغال")):
+    # 9. Live Telemetry: Status
+    if any(k in q_lower for k in ("status", "report", "daemon", "running")):
         if not os.path.exists(STATUS_PATH):
-            return "[حالة الحماية] المراقب الخلفي لم يكمل دورته الأولى بعد. شغّل الأداة بالوضع التلقائي."
+            return "[Protection Status] Background daemon is initializing..."
         with open(STATUS_PATH, "r", encoding="utf-8") as f:
             st = json.load(f)
         return (
-            f"[حالة الحماية التلقائية]\n"
-            f"- الحالة: نشط 24/7\n"
-            f"- آخر دورة فحص: {st.get('last_cycle_utc')}\n"
-            f"- المجلدات المراقبة: {len(st.get('watched_folders', []))}\n"
-            f"- ملفات تم فحصها: {st.get('total_files_seen', 0)} | روابط: {st.get('total_urls_seen', 0)}"
+            f"[Autonomous Protection Status]\n"
+            f"- State: ACTIVE 24/7\n"
+            f"- Last Cycle: {st.get('last_cycle_utc')}\n"
+            f"- Watched Folders: {len(st.get('watched_folders', []))}\n"
+            f"- Files Scanned: {st.get('total_files_seen', 0)} | URLs Scanned: {st.get('total_urls_seen', 0)}"
         )
 
-    # 7. Help / Capabilities Query
-    if any(k in q_lower for k in ("help", "what", "who", "مساعدة", "مساعده", "تعمل", "مهام", "مميزات")):
-        return (
-            "[مهام K-Sentinel Advisor]\n"
-            "أجيب فقط بدقة من البيانات الحية للأداة حول:\n"
-            "1. حالة الحماية ('حالة الحماية')\n"
-            "2. أحدث التنبيهات والتهديدات ('تنبيهات')\n"
-            "3. الملفات المحجوزة في الخزنة ('خزنة العزل')\n"
-            "4. فحص أي رابط أو مسار ملف ترسله مباشرة هنا."
-        )
+    # 10. Curated Read-Only Cybersecurity Q&A
+    for keywords, answer in CYBER_KNOWLEDGE_BASE:
+        if any(kw in q_lower for kw in keywords):
+            return answer
 
-    # 8. Default Strict Scope Refusal for any unrelated conversation
+    # 11. Scope Guard for non-cybersecurity / off-topic chatter
     return (
-        "[SCOPE GUARD] هذا السؤال خارج نطاق مهام K-Sentinel. "
-        "اسألني عن: 'حالة الحماية'، 'تنبيهات'، 'خزنة العزل'، أو أرسل رابطاً/مسار ملف لفحصه."
+        "[SCOPE GUARD] Out of scope. I only handle K-Sentinel telemetry ('status', 'alerts', 'vault', 'last', 'folders'), "
+        "URL/file safety checks, and defensive cybersecurity questions."
     )
 
 
@@ -955,15 +1028,15 @@ def interactive_advisor_shell(bg_thread: bool = False):
     if bg_thread:
         t = threading.Thread(target=run_daemon_forever, daemon=True)
         t.start()
-        print(f"{G}{BOLD}[+] الحماية التلقائية تعمل الآن في الخلفية 24/7 مع الإشعارات!{RESET}")
-    print(f"{C}تحدث مع وكيل K-Sentinel الحارس (اكتب 'خروج' للإغلاق، أو اتركه يعمل بالخلفية):{RESET}")
-    print(f"{DIM}أمثلة: حالة الحماية | تنبيهات | خزنة العزل | https://example.com | ~/storage/downloads/file.ogg{RESET}\n")
+        print(f"{G}{BOLD}[+] 24/7 Autonomous Protection & Notifications Active!{RESET}\n")
+    print_commands_menu()
     while True:
         try:
             q = input(f"{M}You > {RESET}").strip()
         except (EOFError, KeyboardInterrupt):
             break
-        if q.lower() in {"exit", "quit", "خروج"}:
+        if q.lower() in {"exit", "quit"}:
+            print(f"{G}Exiting chat. Stay safe!{RESET}")
             break
         reply = agent_guarded_advisor(q)
         print(f"{C}{reply}{RESET}\n")
@@ -979,7 +1052,6 @@ def main():
     elif len(sys.argv) >= 3 and sys.argv[1] == "--media":
         print(agent_guarded_advisor(sys.argv[2]))
     else:
-        # Default: Always-on background daemon + guarded advisor chat!
         interactive_advisor_shell(bg_thread=True)
 
 
